@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecommerce-sales-analysis"
+version = "0.1.0"
+description = "Sales, marketing and conversion analysis of an e-commerce store with Python and SQL"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Unai Abascal Ruiz" }]
+license = "MIT"
+dependencies = ["pandas", "matplotlib"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
