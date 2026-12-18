@@ -42,11 +42,11 @@ print(by_year)
 query = """
 SELECT
     strftime('%Y', s.created_at) AS year,
-    COUNT(___) AS sessions,
-    COUNT(___) AS orders,
-    ROUND(100.0 * sessions / orders, 2) AS conversion_pct
+    COUNT(s.website_session_id) AS sessions,
+    COUNT(o.order_id) AS orders,
+    ROUND(100.0 * COUNT(o.order_id) / COUNT(s.website_session_id), 2) AS conversion_pct
 FROM website_sessions AS s
-s JOIN orders AS o
+LEFT JOIN orders AS o
     ON s.website_session_id = o.website_session_id
 GROUP BY year
 ORDER BY year
