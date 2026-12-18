@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Unai Abascal Ruiz" }]
 license = "MIT"
-dependencies = ["pandas", "matplotlib", "sqlite3", "pathlib"]
+dependencies = ["pandas", "matplotlib"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
