@@ -61,3 +61,25 @@ if __name__ == "__main__":
     RAW = ROOT / "data" / "raw" / "Maven+Fuzzy+Factory"
     DB = ROOT / "data" / "ecommerce.db"
     print(build_database(RAW, DB))
+
+
+def describe_schema(connection: sqlite3.Connection) -> pd.DataFrame:
+    """List every table of the database with its columns and types.
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per column, with the columns "table", "column" and "type".
+    """
+    query = "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
+    tables = pd.read_sql(query, connection)["name"]
+
+    parts = []
+    for name in tables:
+        info = pd.read_sql(f"PRAGMA table_info({name})", connection)
+        parts.append(
+            pd.DataFrame(
+                {"table": name, "column": info["name"], "type": info["type"]}
+            )
+        )
+    return pd.concat(parts, ignore_index=True)
