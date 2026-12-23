@@ -50,5 +50,47 @@ ORDER BY first_seen
 by_landing = pd.read_sql(query, connection)
 print(by_landing)
 
+# %% 2. A/B test: /home vs /lander-1 (gsearch nonbrand, 19 Jun - 28 Jul 2012)
+query = """
+WITH first_pages AS (
+    SELECT
+        website_session_id,
+        MIN(website_pageview_id) AS first_pageview_id,
+        COUNT(*) AS n_pageviews
+    FROM website_pageviews
+    GROUP BY website_session_id
+),
+landings AS (
+    SELECT
+        f.website_session_id,
+        p.pageview_url AS landing_page,
+        p.created_at,
+        f.n_pageviews
+    FROM first_pages AS f
+    JOIN website_pageviews AS p
+        ON f.first_pageview_id = p.website_pageview_id
+)
+SELECT
+    l.landing_page,
+    COUNT(*) AS sessions,
+    SUM(CASE WHEN l.n_pageviews = 1 THEN 1 ELSE 0 END) AS bounces,
+    COUNT(o.order_id) AS orders,
+    ROUND(100.0 * SUM(CASE WHEN l.n_pageviews = 1 THEN 1 ELSE 0 END) / COUNT(*), 1) AS bounce_pct,
+    ROUND(100.0 * COUNT(o.order_id) / COUNT(*), 2) AS conversion_pct
+FROM landings AS l
+JOIN website_sessions AS s
+    ON l.website_session_id = s.website_session_id
+LEFT JOIN orders AS o
+    ON l.website_session_id = o.website_session_id
+WHERE l.created_at >= '2012-06-19'
+    AND l.created_at < '2012-07-29'
+    AND s.utm_source = 'gsearch'
+    AND s.utm_campaign = 'nonbrand'
+    AND l.landing_page IN ('/home', '/lander-1')
+GROUP BY l.landing_page
+"""
+ab_test = pd.read_sql(query, connection)
+print(ab_test)
+
 # %% Close
 connection.close()
