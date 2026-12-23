@@ -5,6 +5,8 @@ import sqlite3
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
+from scipy import stats
 
 pd.set_option("display.max_columns", None)
 pd.set_option("display.width", 200)
@@ -92,5 +94,29 @@ GROUP BY l.landing_page
 ab_test = pd.read_sql(query, connection)
 print(ab_test)
 
+
+# %% 3. Is the difference real? Two-proportion z-test
+def two_proportion_test(successes, totals):
+    """Difference between two rates, its z-score and two-sided p-value."""
+    p1 = successes[0] / totals[0]
+    p2 = successes[1] / totals[1]
+    pooled = sum(successes) / sum(totals)
+    standard_error = np.sqrt(
+        pooled * (1 - pooled) * (1 / totals[0] + 1 / totals[1])
+    )
+    z = (p2 - p1) / standard_error
+    p_value = 2 * stats.norm.sf(abs(z))
+    return p2 - p1, z, p_value
+
+
+for metric in ["bounces", "orders"]:
+    difference, z, p_value = two_proportion_test(
+        ab_test[metric].tolist(), ab_test["sessions"].tolist()
+    )
+    verdict = "significant" if p_value < 0.05 else "not significant"
+    print(
+        f"{metric}: {100 * difference:+.2f} points, z = {z:.2f}, "
+        f"p-value = {p_value:.4f} -> {verdict}"
+    )
 # %% Close
 connection.close()
